@@ -1,0 +1,1 @@
+0 8 * * * /mnt/c/Users/benjamin.okoeguale/OneDrive - Greenwich Merchant Bank/Desktop/Prodev/alx-backend-graphql_crm/crm/cron_jobs/send_order_reminders.py
