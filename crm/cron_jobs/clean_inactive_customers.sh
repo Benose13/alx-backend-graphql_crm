@@ -1,19 +1,16 @@
 #!/bin/bash
-# Script to delete inactive customers (no orders for over a year)
+# Delete inactive customers (no orders in the past year)
+echo "$(date '+%Y-%m-%d %H:%M:%S') - Starting cleanup..." >> /tmp/customer_cleanup_log.txt
 
-# Log file path
-LOG_FILE="/tmp/customer_cleanup_log.txt"
-
-# Run Django shell command to delete inactive customers and get count
-CUSTOMER_COUNT=$(python manage.py shell <<EOF
-from datetime import timedelta
-from django.utils import timezone
+python3 manage.py shell <<END
 from crm.models import Customer
-one_year_ago = timezone.now() - timedelta(days=365)
-deleted, _ = Customer.objects.filter(last_order__lt=one_year_ago).delete()
-print(deleted)
-EOF
-)
+from datetime import datetime, timedelta
 
-# Log with the word "count" as required
-echo "$(date '+%Y-%m-%d %H:%M:%S') - Deleted count: ${CUSTOMER_COUNT} inactive customers" >> $LOG_FILE
+cutoff = datetime.now() - timedelta(days=365)
+inactive_customers = Customer.objects.filter(orders__isnull=True, created_at__lt=cutoff)
+count = inactive_customers.count()
+inactive_customers.delete()
+print(f"{count} inactive customers deleted.")
+END
+
+echo "$(date '+%Y-%m-%d %H:%M:%S') - Cleanup complete." >> /tmp/customer_cleanup_log.txt
